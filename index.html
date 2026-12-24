@@ -1,0 +1,697 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة حملات التطعيم</title>
+
+<style>
+:root {
+  --primary:#123b63;
+  --secondary:#087e8b;
+  --bg:#f2f6fa;
+  --white:#fff;
+  --text:#203247;
+  --muted:#718096;
+  --green:#16845b;
+  --orange:#e99a26;
+  --red:#d94848;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:var(--primary);
+  color:white;
+  padding:20px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.brand h2{margin:0;font-size:21px}
+.brand p{margin:6px 0 0;color:#c9d9e8;font-size:12px}
+.badge{
+  background:#ffffff20;
+  padding:9px 15px;
+  border-radius:20px;
+  font-size:12px;
+}
+.container{padding:25px 5%;max-width:1400px;margin:auto}
+nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:25px;
+}
+nav button{
+  border:0;
+  padding:12px 17px;
+  background:white;
+  color:var(--primary);
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+}
+nav button.active,nav button:hover{
+  background:var(--secondary);
+  color:white;
+}
+.page{display:none}
+.page.active{display:block}
+h2.section-title{font-size:22px;margin-bottom:20px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:16px;
+}
+.card{
+  background:white;
+  border-radius:12px;
+  padding:22px;
+  box-shadow:0 3px 12px #17334a0a;
+}
+.stat-label{color:var(--muted);font-size:14px}
+.stat-number{font-size:30px;font-weight:bold;margin-top:12px}
+.stat-icon{font-size:25px}
+.green{color:var(--green)}
+.blue{color:var(--secondary)}
+.orange{color:var(--orange)}
+.red{color:var(--red)}
+.panel{
+  background:white;
+  border-radius:12px;
+  padding:22px;
+  margin-top:22px;
+  overflow-x:auto;
+}
+.panel h3{margin-top:0}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:15px;
+}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #d9e2ec;
+  border-radius:7px;
+  margin-top:7px;
+  font-family:inherit;
+}
+label{font-size:13px;font-weight:bold}
+button.action{
+  border:0;
+  padding:11px 19px;
+  background:var(--secondary);
+  color:white;
+  border-radius:7px;
+  cursor:pointer;
+  font-family:inherit;
+  margin-top:14px;
+}
+button.danger{background:var(--red)}
+button.secondary{background:var(--primary)}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+th,td{
+  padding:13px;
+  border-bottom:1px solid #edf0f4;
+  text-align:right;
+  font-size:13px;
+}
+th{background:#f3f7fa;color:var(--primary)}
+.status{
+  padding:5px 10px;
+  border-radius:20px;
+  background:#e2f4ed;
+  color:var(--green);
+  font-size:11px;
+}
+.progress{
+  background:#e5eaf0;
+  height:10px;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:12px;
+}
+.progress div{
+  height:100%;
+  background:var(--secondary);
+}
+.search{
+  max-width:350px;
+  margin-bottom:15px;
+}
+.notice{
+  background:#fff5dd;
+  border-right:4px solid var(--orange);
+  padding:14px;
+  border-radius:7px;
+  font-size:13px;
+  line-height:1.9;
+  margin-bottom:18px;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(max-width:600px){
+  header{padding:18px}
+  .container{padding:18px}
+  .stat-number{font-size:25px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <h2>🏥 نظام إدارة حملات التطعيم</h2>
+    <p>منصة متابعة وتنظيم عمليات التطعيم</p>
+  </div>
+  <span class="badge">النسخة التجريبية 1.0</span>
+</header>
+
+<div class="container">
+
+<div class="notice">
+  <strong>تنبيه:</strong>
+  هذا نموذج تجريبي للتدريب والعرض فقط.
+  لا تدخل بيانات مرضى أو معلومات شخصية حقيقية.
+</div>
+
+<nav>
+  <button class="active" onclick="showPage('dashboard',this)">📊 لوحة التحكم</button>
+  <button onclick="showPage('campaigns',this)">💉 الحملات</button>
+  <button onclick="showPage('beneficiaries',this)">👥 المستفيدون</button>
+  <button onclick="showPage('centers',this)">🏥 المراكز</button>
+  <button onclick="showPage('stock',this)">📦 المخزون</button>
+  <button onclick="showPage('reports',this)">📈 التقارير</button>
+</nav>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+
+<h2 class="section-title">لوحة التحكم الرئيسية</h2>
+
+<div class="stats">
+  <div class="card">
+    <div class="stat-icon">💉</div>
+    <div class="stat-label">إجمالي الجرعات المسجلة</div>
+    <div class="stat-number blue" id="totalDoses">0</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-icon">👥</div>
+    <div class="stat-label">المستفيدون المسجلون</div>
+    <div class="stat-number green" id="totalPeople">0</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-icon">📋</div>
+    <div class="stat-label">الحملات المسجلة</div>
+    <div class="stat-number orange" id="totalCampaigns">0</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-icon">🏥</div>
+    <div class="stat-label">مراكز التطعيم</div>
+    <div class="stat-number" id="totalCenters">0</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>ملخص الحملات</h3>
+  <div id="campaignSummary">لا توجد حملات مسجلة حتى الآن.</div>
+</div>
+</section>
+
+<!-- CAMPAIGNS -->
+<section id="campaigns" class="page">
+<h2 class="section-title">إدارة حملات التطعيم</h2>
+
+<div class="panel">
+<h3>إضافة حملة جديدة</h3>
+
+<form id="campaignForm">
+<div class="form-grid">
+  <div>
+    <label>اسم الحملة</label>
+    <input name="name" required placeholder="مثال: حملة التطعيم الوطنية">
+  </div>
+  <div>
+    <label>نوع اللقاح</label>
+    <input name="vaccine" required placeholder="اسم اللقاح">
+  </div>
+  <div>
+    <label>المنطقة</label>
+    <input name="area" required placeholder="الولاية أو المحلية">
+  </div>
+  <div>
+    <label>تاريخ البداية</label>
+    <input type="date" name="start" required>
+  </div>
+  <div>
+    <label>تاريخ النهاية</label>
+    <input type="date" name="end" required>
+  </div>
+  <div>
+    <label>العدد المستهدف</label>
+    <input type="number" name="target" min="1" required>
+  </div>
+</div>
+<button class="action">حفظ الحملة</button>
+</form>
+</div>
+
+<div class="panel">
+<h3>الحملات المسجلة</h3>
+<table>
+<thead>
+<tr>
+<th>الحملة</th>
+<th>اللقاح</th>
+<th>المنطقة</th>
+<th>المستهدف</th>
+<th>المسجل</th>
+<th>الإجراء</th>
+</tr>
+</thead>
+<tbody id="campaignTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- BENEFICIARIES -->
+<section id="beneficiaries" class="page">
+<h2 class="section-title">إدارة المستفيدين</h2>
+
+<div class="panel">
+<h3>تسجيل مستفيد تجريبي</h3>
+<form id="peopleForm">
+<div class="form-grid">
+  <div>
+    <label>رمز المستفيد التجريبي</label>
+    <input name="code" required placeholder="مثال: DEMO-001">
+  </div>
+  <div>
+    <label>الفئة العمرية</label>
+    <select name="age" required>
+      <option value="">اختر الفئة</option>
+      <option>أقل من سنة</option>
+      <option>1 - 5 سنوات</option>
+      <option>6 - 17 سنة</option>
+      <option>18 سنة فأكثر</option>
+    </select>
+  </div>
+  <div>
+    <label>الحملة</label>
+    <select name="campaign" id="personCampaign" required>
+      <option value="">اختر الحملة</option>
+    </select>
+  </div>
+  <div>
+    <label>الجرعات المسجلة</label>
+    <select name="doses">
+      <option value="0">0</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+    </select>
+  </div>
+  <div>
+    <label>المركز</label>
+    <select name="center" id="personCenter">
+      <option value="">اختر المركز</option>
+    </select>
+  </div>
+</div>
+<button class="action">إضافة المستفيد</button>
+</form>
+</div>
+
+<div class="panel">
+<h3>سجل المستفيدين</h3>
+<input class="search" id="peopleSearch" placeholder="البحث برمز المستفيد...">
+<table>
+<thead>
+<tr>
+<th>الرمز</th>
+<th>الفئة العمرية</th>
+<th>الحملة</th>
+<th>الجرعات</th>
+<th>المركز</th>
+</tr>
+</thead>
+<tbody id="peopleTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- CENTERS -->
+<section id="centers" class="page">
+<h2 class="section-title">إدارة مراكز التطعيم</h2>
+
+<div class="panel">
+<h3>إضافة مركز جديد</h3>
+<form id="centerForm">
+<div class="form-grid">
+<div>
+<label>اسم المركز</label>
+<input name="name" required>
+</div>
+<div>
+<label>المنطقة</label>
+<input name="area" required>
+</div>
+<div>
+<label>الطاقة الاستيعابية اليومية</label>
+<input type="number" name="capacity" min="1" required>
+</div>
+</div>
+<button class="action">إضافة المركز</button>
+</form>
+</div>
+
+<div class="panel">
+<h3>قائمة المراكز</h3>
+<table>
+<thead>
+<tr>
+<th>اسم المركز</th>
+<th>المنطقة</th>
+<th>الطاقة اليومية</th>
+</tr>
+</thead>
+<tbody id="centerTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- STOCK -->
+<section id="stock" class="page">
+<h2 class="section-title">إدارة مخزون اللقاحات</h2>
+
+<div class="panel">
+<h3>إضافة كمية للمخزون</h3>
+<form id="stockForm">
+<div class="form-grid">
+<div>
+<label>اسم اللقاح</label>
+<input name="name" required>
+</div>
+<div>
+<label>رقم التشغيلة التجريبي</label>
+<input name="batch" required>
+</div>
+<div>
+<label>الكمية</label>
+<input type="number" name="quantity" min="1" required>
+</div>
+<div>
+<label>تاريخ الانتهاء</label>
+<input type="date" name="expiry" required>
+</div>
+</div>
+<button class="action">إضافة للمخزون</button>
+</form>
+</div>
+
+<div class="panel">
+<h3>سجل المخزون</h3>
+<table>
+<thead>
+<tr>
+<th>اللقاح</th>
+<th>التشغيلة</th>
+<th>الكمية</th>
+<th>الانتهاء</th>
+</tr>
+</thead>
+<tbody id="stockTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="page">
+<h2 class="section-title">التقارير والإحصائيات</h2>
+
+<div class="panel">
+<h3>ملخص الأداء</h3>
+<div class="stats">
+<div class="card">
+<div class="stat-label">المستهدف الكلي</div>
+<div class="stat-number blue" id="reportTarget">0</div>
+</div>
+<div class="card">
+<div class="stat-label">الجرعات المسجلة</div>
+<div class="stat-number green" id="reportDoses">0</div>
+</div>
+<div class="card">
+<div class="stat-label">نسبة الإنجاز</div>
+<div class="stat-number orange" id="reportRate">0%</div>
+</div>
+</div>
+<div class="progress">
+<div id="reportProgress" style="width:0%"></div>
+</div>
+<button class="action" onclick="exportCSV()">تصدير تقرير الحملات CSV</button>
+</div>
+
+<div class="panel">
+<h3>توزيع الجرعات حسب الحملة</h3>
+<div id="reportCampaigns"></div>
+</div>
+</section>
+
+</div>
+
+<footer>
+نظام إدارة حملات التطعيم | نموذج تجريبي للتطوير والتدريب
+</footer>
+
+<script>
+// تخزين البيانات التجريبية في المتصفح
+const load = key => JSON.parse(localStorage.getItem("vacc_"+key) || "[]");
+const save = (key,data) =>
+  localStorage.setItem("vacc_"+key,JSON.stringify(data));
+
+let campaigns=load("campaigns");
+let people=load("people");
+let centers=load("centers");
+let stocks=load("stocks");
+
+function showPage(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+  render();
+}
+
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function render(){
+  document.getElementById("totalDoses").textContent=
+    people.reduce((sum,p)=>sum+Number(p.doses),0);
+
+  document.getElementById("totalPeople").textContent=people.length;
+  document.getElementById("totalCampaigns").textContent=campaigns.length;
+  document.getElementById("totalCenters").textContent=centers.length;
+
+  document.getElementById("campaignTable").innerHTML=
+    campaigns.map((c,i)=>`
+    <tr>
+      <td>${safe(c.name)}</td>
+      <td>${safe(c.vaccine)}</td>
+      <td>${safe(c.area)}</td>
+      <td>${c.target}</td>
+      <td>${people.filter(p=>p.campaign===c.name).length}</td>
+      <td><button class="action danger" onclick="removeItem('campaigns',${i})">حذف</button></td>
+    </tr>`).join("");
+
+  document.getElementById("peopleTable").innerHTML=
+    people.map(p=>`
+    <tr>
+      <td>${safe(p.code)}</td>
+      <td>${safe(p.age)}</td>
+      <td>${safe(p.campaign)}</td>
+      <td>${p.doses}</td>
+      <td>${safe(p.center)}</td>
+    </tr>`).join("");
+
+  document.getElementById("centerTable").innerHTML=
+    centers.map(c=>`
+    <tr>
+      <td>${safe(c.name)}</td>
+      <td>${safe(c.area)}</td>
+      <td>${c.capacity}</td>
+    </tr>`).join("");
+
+  document.getElementById("stockTable").innerHTML=
+    stocks.map(s=>`
+    <tr>
+      <td>${safe(s.name)}</td>
+      <td>${safe(s.batch)}</td>
+      <td>${s.quantity}</td>
+      <td>${safe(s.expiry)}</td>
+    </tr>`).join("");
+
+  const campaignSelect=document.getElementById("personCampaign");
+  const centerSelect=document.getElementById("personCenter");
+
+  const oldCampaign=campaignSelect.value;
+  const oldCenter=centerSelect.value;
+
+  campaignSelect.innerHTML='<option value="">اختر الحملة</option>'+
+    campaigns.map(c=>`<option>${safe(c.name)}</option>`).join("");
+
+  centerSelect.innerHTML='<option value="">اختر المركز</option>'+
+    centers.map(c=>`<option>${safe(c.name)}</option>`).join("");
+
+  if(campaigns.some(c=>c.name===oldCampaign)) campaignSelect.value=oldCampaign;
+  if(centers.some(c=>c.name===oldCenter)) centerSelect.value=oldCenter;
+
+  const target=campaigns.reduce((s,c)=>s+Number(c.target),0);
+  const doses=people.reduce((s,p)=>s+Number(p.doses),0);
+  const rate=target?Math.round(doses/target*100):0;
+
+  document.getElementById("reportTarget").textContent=target;
+  document.getElementById("reportDoses").textContent=doses;
+  document.getElementById("reportRate").textContent=rate+"%";
+  document.getElementById("reportProgress").style.width=Math.min(rate,100)+"%";
+
+  document.getElementById("campaignSummary").innerHTML=
+    campaigns.length?campaigns.map(c=>`
+      <p><strong>${safe(c.name)}</strong> —
+      ${people.filter(p=>p.campaign===c.name).length}
+      مستفيد مسجل من ${c.target} مستهدف</p>
+    `).join(""):"لا توجد حملات مسجلة حتى الآن.";
+
+  document.getElementById("reportCampaigns").innerHTML=
+    campaigns.map(c=>`
+      <p>${safe(c.name)}:
+      ${people.filter(p=>p.campaign===c.name).reduce((s,p)=>s+Number(p.doses),0)}
+      جرعة مسجلة</p>
+    `).join("") || "لا توجد بيانات بعد.";
+}
+
+function formData(form){
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+function addItem(form,key){
+  const data=formData(form);
+  const records=load(key);
+  records.push(data);
+  save(key,records);
+  form.reset();
+  render();
+}
+
+document.getElementById("campaignForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data=formData(e.target);
+  if(data.end<data.start){
+    alert("تاريخ النهاية يجب ألا يسبق تاريخ البداية");
+    return;
+  }
+  if(campaigns.some(c=>c.name===data.name)){
+    alert("اسم الحملة موجود بالفعل");
+    return;
+  }
+  addItem(e.target,"campaigns");
+  campaigns=load("campaigns");
+});
+
+document.getElementById("peopleForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data=formData(e.target);
+  if(people.some(p=>p.code===data.code)){
+    alert("رمز المستفيد مستخدم بالفعل");
+    return;
+  }
+  addItem(e.target,"people");
+  people=load("people");
+});
+
+document.getElementById("centerForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  addItem(e.target,"centers");
+  centers=load("centers");
+});
+
+document.getElementById("stockForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  addItem(e.target,"stocks");
+  stocks=load("stocks");
+});
+
+function removeItem(key,index){
+  if(!confirm("هل تريد حذف هذا السجل التجريبي؟"))return;
+  const records=load(key);
+  records.splice(index,1);
+  save(key,records);
+  campaigns=load("campaigns");
+  render();
+}
+
+document.getElementById("peopleSearch").addEventListener("input",e=>{
+  const query=e.target.value.toLowerCase();
+  document.getElementById("peopleTable").innerHTML=
+    people.filter(p=>p.code.toLowerCase().includes(query))
+    .map(p=>`
+      <tr>
+        <td>${safe(p.code)}</td>
+        <td>${safe(p.age)}</td>
+        <td>${safe(p.campaign)}</td>
+        <td>${p.doses}</td>
+        <td>${safe(p.center)}</td>
+      </tr>`).join("");
+});
+
+function exportCSV(){
+  const rows=[
+    ["الحملة","المنطقة","المستهدف","المستفيدون المسجلون","الجرعات المسجلة"],
+    ...campaigns.map(c=>[
+      c.name,c.area,c.target,
+      people.filter(p=>p.campaign===c.name).length,
+      people.filter(p=>p.campaign===c.name)
+        .reduce((s,p)=>s+Number(p.doses),0)
+    ])
+  ];
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>
+    '"'+String(v).replace(/"/g,'""')+'"'
+  ).join(",")).join("\n");
+
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="vaccination-report.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
